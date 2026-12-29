@@ -1,0 +1,7 @@
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+psutil>=6,<8
+Pillow>=10,<14
+pywinauto==0.6.9; sys_platform == "win32"
+pywin32>=306; sys_platform == "win32"
+pydantic>=2,<3

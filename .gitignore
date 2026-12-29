@@ -1,0 +1,12 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+code/data/
+code/sample_targets/build/
+code/sample_targets/dist/
+code/sample_targets/*.spec
+*.log
+Thumbs.db
+.DS_Store

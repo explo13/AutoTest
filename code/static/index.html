@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoTest · Windows 桌面测试平台</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-logo">A<span>✓</span></div><div><strong>AutoTest</strong><small>桌面软件测试平台</small></div></div>
+  <div class="nav-label">工作台</div>
+  <nav><button class="nav active" data-page="new"><span class="nav-icon">＋</span>新建测试</button><button class="nav" data-page="live"><span class="nav-icon">◉</span>实时监控</button><button class="nav" data-page="events"><span class="nav-icon">≡</span>事件记录</button><button class="nav" data-page="bugs"><span class="nav-icon">⚠</span>异常报告 <span class="nav-count" id="nav-count">0</span></button><button class="nav" data-page="history"><span class="nav-icon">◷</span>历史任务</button></nav>
+  <div class="sidebar-bottom"><div class="local-status"><i></i><div><strong>本地测试环境</strong><small id="platform-status">正在连接服务</small></div></div><small class="version">AutoTest v1.0</small></div>
+</aside>
+<main>
+  <header class="topbar"><div><span class="breadcrumb">工作台</span><span class="crumb-slash">/</span><span id="breadcrumb">新建测试</span></div><div class="top-actions"><span id="connection" class="tag neutral"><i></i>连接中</span><button class="btn ghost" id="quick-live">当前任务</button></div></header>
+  <div class="main-content">
+    <section id="page-new" class="page active">
+      <div class="page-heading"><div><div class="eyebrow">测试配置</div><h1>新建测试任务</h1><p>选择目标程序，配置自动化探索策略和运行监测参数。</p></div><span class="tag neutral">Windows · EXE</span></div>
+      <div class="config-layout">
+        <form id="config-form" class="card config-form">
+          <div class="card-heading"><div class="section-icon blue">▣</div><div><h2>待测软件</h2><p>选择本地应用程序所在的目录</p></div></div>
+          <label for="directory">软件目录 <span class="required">*</span></label>
+          <div class="input-row"><input id="directory" placeholder="D:\Software\YourApp" required><button type="button" class="btn secondary" id="browse">浏览</button><button type="button" class="btn secondary" id="scan">扫描 EXE</button></div>
+          <label for="executable">程序入口 <span class="required">*</span></label>
+          <select id="executable" required><option value="">请先选择目录并扫描</option></select><div class="hint" id="scan-note">扫描两级子目录，过滤安装、更新、卸载等辅助程序。</div>
+          <hr>
+          <div class="card-heading"><div class="section-icon violet">↗</div><div><h2>探索策略</h2><p>配置测试轮次、随机种子和动作比例</p></div></div>
+          <div class="strategy-grid">
+            <label class="strategy"><input type="radio" name="strategy" value="smart"><span class="strategy-icon">▦</span><strong>控件探索</strong><small>优先识别并操作允许控件</small></label>
+            <label class="strategy"><input type="radio" name="strategy" value="mixed" checked><span class="strategy-icon">✳</span><strong>综合测试</strong><small>控件探索与可选坐标操作</small></label>
+            <label class="strategy"><input type="radio" name="strategy" value="random"><span class="strategy-icon">⤨</span><strong>随机探索</strong><small>受限的窗口内随机操作</small></label>
+          </div>
+          <div class="field-grid">
+            <div><label for="rounds">测试轮数</label><input id="rounds" type="number" min="1" max="20" value="3" required></div>
+            <div><label for="max_actions">每轮最大操作数</label><input id="max_actions" type="number" min="1" max="300" value="30" required></div>
+            <div><label for="interval">操作间隔（秒）</label><input id="interval" type="number" min=".5" max="10" step=".5" value="1" required></div>
+            <div><label for="hang_timeout">无响应阈值（秒）</label><input id="hang_timeout" type="number" min="3" max="30" value="5" required></div>
+            <div class="wide"><label for="seed">随机种子</label><input id="seed" type="number" min="0" max="4294967295" placeholder="不填写时自动生成"></div>
+          </div>
+          <label>动作权重 <small id="weight-total" class="hint">总计 100%</small></label>
+          <div class="weights">
+            <div><div><i class="dot blue"></i>点击</div><input id="click_weight" type="number" min="0" max="100" value="65" required><span>%</span></div>
+            <div><div><i class="dot green"></i>文本输入</div><input id="input_weight" type="number" min="0" max="100" value="20" required><span>%</span></div>
+            <div><div><i class="dot orange"></i>滚动</div><input id="scroll_weight" type="number" min="0" max="100" value="15" required><span>%</span></div>
+          </div>
+          <hr>
+          <div class="card-heading"><div class="section-icon teal">◈</div><div><h2>证据与安全</h2><p>资源采样、进程退出与窗口响应检查始终启用</p></div></div>
+          <label class="check-row"><input type="checkbox" id="screenshots" checked><span><strong>保存操作截图</strong><small>尽可能仅记录目标软件窗口；若截图无法取得则明确标记。</small></span></label>
+          <label class="check-row"><input type="checkbox" id="allow_text"><span><strong>允许向搜索和筛选框输入测试文本</strong><small>不自动向聊天输入框发送内容。</small></span></label>
+          <label class="check-row"><input type="checkbox" id="allow_coordinates"><span><strong>允许窗口内随机坐标操作</strong><small>仅建议对已隔离、无账号和无重要数据的测试程序开启。</small></span></label>
+          <label class="check-row consent"><input type="checkbox" id="trusted" required><span>我已确认待测软件可信，并允许执行自动化测试。</span></label>
+          <div class="form-footer"><span class="hint" id="config-message"></span><button type="submit" class="btn primary" id="start">▶　开始测试</button></div>
+        </form>
+        <aside class="config-aside">
+          <div class="card quick-plan"><div class="panel-kicker">任务概览</div><h2>测试计划</h2><div class="plan-number" id="plan-total">90<span> 次</span></div><p>计划执行的最大自动化操作数</p><div class="mini-line"><span>测试轮数</span><strong id="plan-rounds">3</strong></div><div class="mini-line"><span>每轮上限</span><strong id="plan-actions">30</strong></div><div class="mini-line"><span>操作间隔时间</span><strong id="plan-time">≥ 1分30秒（计划）</strong></div><div class="plan-note">实际执行次数可能因崩溃、窗口变化或手动停止减少。</div></div>
+          <div class="card"><h2>检测范围</h2><ul class="monitor-list"><li><i></i> 目标进程异常退出</li><li><i></i> 已知 Windows 异常退出码</li><li><i></i> 运行时异常日志</li><li><i></i> 窗口持续无响应</li><li><i></i> CPU 与内存资源采样</li></ul></div>
+          <div class="card safety-card"><span class="section-icon orange">!</span><h2>测试前准备</h2><p>先关闭已运行的同名程序；使用无账号、无敏感数据的测试环境。保留软件窗口可见，测试时不要操作目标窗口。</p><p>紧急停止：<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>F12</kbd></p></div>
+        </aside>
+      </div>
+    </section>
+    <section id="page-live" class="page">
+      <div class="page-heading"><div><div class="eyebrow">实时监控</div><h1 id="live-title">测试监控</h1><p id="live-subtitle">选择或启动一个测试任务以查看运行状态。</p></div><div class="action-row"><button id="pause" class="btn secondary" disabled>Ⅱ 暂停</button><button id="stop" class="btn danger" disabled>■ 停止</button><a id="export-main" class="btn primary hidden" href="#">导出报告</a></div></div>
+      <div id="live-empty" class="card empty"><div class="empty-icon">◉</div><h2>还没有选中的任务</h2><p>新建任务，或从历史记录中选择一次测试。</p><button class="btn primary" data-go="new">新建测试</button></div>
+      <div id="live-body" class="hidden">
+        <div class="run-banner card"><div><span id="run-status" class="tag neutral">—</span><strong id="run-message">—</strong></div><span class="muted" id="run-meta">—</span></div>
+        <div class="metrics-grid" id="summary-cards"></div>
+        <div class="card progress-card"><div class="row-between"><div><h2>测试轮次进度</h2><p id="progress-round">—</p></div><strong class="progress-percentage" id="round-percent">—</strong></div><div class="progress-track"><div id="round-bar"></div></div><div class="progress-secondary"><div class="row-between"><div><strong>计划操作执行比例</strong><p id="progress-caption">—</p></div><strong class="operation-percentage" id="progress-percent">—</strong></div><div class="progress-track operation-track"><div id="progress-bar"></div></div><div class="row-between muted small"><span id="progress-explanation">—</span><span id="progress-count">—</span></div></div></div>
+        <div class="dashboard-grid">
+          <div class="card"><div class="row-between"><div><h2>目标软件窗口</h2><p id="window-title">等待启动…</p></div><span class="tag neutral" id="window-tag">—</span></div><div class="shot-box" id="latest-shot"><div class="empty-mini">暂无窗口截图</div></div><div class="hint">截图随测试事件刷新；仅裁除可判定的黑色 DPI 填充边缘，不替换为桌面全屏。</div></div>
+          <div class="card runtime-card"><h2>运行状态检查</h2><div id="runtime-list"></div><div class="divider"></div><h2>操作类型分布</h2><div id="action-distribution"></div></div>
+          <div class="card graph"><div class="row-between"><div><h2>CPU 占用率</h2><p>目标进程族 / 全机逻辑核心</p></div><strong class="graph-value" id="cpu-value">—</strong></div><canvas id="cpu-chart" height="170"></canvas></div>
+          <div class="card graph"><div class="row-between"><div><h2>内存占用</h2><p>目标进程族 RSS 总和</p></div><strong class="graph-value" id="mem-value">—</strong></div><canvas id="mem-chart" height="170"></canvas></div>
+        </div>
+        <div class="card"><div class="row-between"><h2>最近测试事件</h2><button class="text-button" data-go="events">查看全部事件 →</button></div><div class="table-wrap"><table><thead><tr><th>事件</th><th>时间</th><th>操作</th><th>目标</th><th>结果</th><th>证据</th></tr></thead><tbody id="recent-events"></tbody></table></div></div>
+      </div>
+    </section>
+    <section id="page-events" class="page">
+      <div class="page-heading"><div><div class="eyebrow">测试过程</div><h1>事件记录</h1><p>查看每次实际操作的目标、状态和证据。</p></div><div class="action-row"><select id="event-filter"><option value="all">全部结果</option><option value="ok">成功</option><option value="failed">失败</option><option value="skipped">跳过</option><option value="issue">异常</option></select><button id="refresh-events" class="btn secondary">刷新</button></div></div>
+      <div class="card"><div class="row-between"><h2 id="event-heading">测试事件</h2><span class="muted" id="event-count">0 条记录</span></div><div class="table-wrap"><table><thead><tr><th>事件</th><th>时间</th><th>动作</th><th>目标控件 / 窗口</th><th>结果</th><th>证据</th></tr></thead><tbody id="all-events"></tbody></table></div><div id="events-empty" class="empty-mini">暂无测试事件</div><div class="pagination"><button class="btn secondary" id="prev-events">上一页</button><span id="event-page">1 / 1</span><button class="btn secondary" id="next-events">下一页</button></div></div>
+    </section>
+    <section id="page-bugs" class="page">
+      <div class="page-heading"><div><div class="eyebrow">异常检测</div><h1>Bug 与异常报告</h1><p>呈现确认崩溃、疑似异常、触发操作、证据与错误去重结果。</p></div><div class="action-row"><a id="export-json" class="btn secondary hidden" href="#">JSON</a><a id="export-bugs" class="btn primary hidden" href="#">下载完整报告</a></div></div>
+      <div class="metrics-grid" id="bug-metrics"></div>
+      <div id="bug-list"></div>
+      <div class="card note">检测结果仅代表本次已执行操作和可监测范围。正常退出现象、自动化调用失败与软件崩溃分别记录；未检测到崩溃不代表软件不存在其他缺陷。</div>
+    </section>
+    <section id="page-history" class="page">
+      <div class="page-heading"><div><div class="eyebrow">任务管理</div><h1>历史测试任务</h1><p>本地保存测试配置、运行统计、完整事件与异常证据。</p></div><button class="btn primary" data-go="new">＋ 新建测试</button></div>
+      <div class="card"><div class="row-between"><h2>最近任务</h2><button id="refresh-history" class="text-button">刷新列表</button></div><div class="table-wrap"><table><thead><tr><th>软件 / 任务 ID</th><th>开始时间</th><th>运行状态</th><th>操作数</th><th>确认崩溃 / 疑似</th><th>操作</th></tr></thead><tbody id="history-rows"></tbody></table></div><div id="history-empty" class="empty-mini">暂无历史任务</div></div>
+    </section>
+  </div>
+  <footer class="page-footer">AutoTest · 所有测试及证据均保存在本机</footer>
+</main>
+</div>
+<dialog id="detail-dialog"><div class="dialog-head"><h2 id="detail-title">事件详情</h2><button id="close-dialog" class="btn secondary">关闭</button></div><div id="detail-content"></div></dialog>
+<div id="toast" class="toast hidden" role="status"></div>
+<script src="/static/app.js"></script>
+</body></html>
